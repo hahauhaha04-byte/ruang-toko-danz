@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1410">
+<title>Ruang Toko Danz</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+<style>
+:root{--bg:#0e1410;--bg2:#16201a;--card:#1c2a21;--card2:#24362a;--text:#eef5ee;
+--muted:#a9bfa9;--accent:#3ecf6e;--accent2:#8fe6ae;--border:#2e4436;--bad:#ff6b6b;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--bg2);
+border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+a{color:var(--accent2)}
+header{position:sticky;top:0;z-index:20;background:rgba(14,20,16,.96);
+border-bottom:1px solid var(--border);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top))}
+header h1{font-size:18px;margin:0;color:var(--accent)}
+header .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+#announcement{display:none;margin-top:8px;background:var(--card2);border-left:3px solid var(--accent);
+padding:8px 10px;border-radius:8px;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+main{padding:12px 12px 96px;max-width:760px;margin:0 auto}
+section.view{display:none}section.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 6px;font-size:16px}.card h3{margin:14px 0 6px;font-size:14px;color:var(--accent2)}
+.card ul{margin:6px 0;padding-left:20px}
+.btn{background:var(--accent);color:#06280f;border:0;border-radius:10px;padding:10px 16px;font-weight:700;width:100%;margin-top:12px}
+.btn:disabled{opacity:.5}.btn.small{width:auto;margin:0;padding:6px 12px;font-size:13px}
+.btn.ghost{background:transparent;color:var(--accent2);border:1px solid var(--accent)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.neutral{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .btn{flex:0 0 auto}
+.muted{color:var(--muted);font-size:13px}
+.error{display:none;background:#3a1512;border:1px solid var(--bad);color:#ffb3ab;
+padding:9px 11px;border-radius:10px;margin-top:10px;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.tabs-auth{display:flex;gap:8px;margin-bottom:4px}
+.tabs-auth button{flex:1;background:var(--bg2);color:var(--muted);border:1px solid var(--border);
+border-radius:10px;padding:9px;font-weight:700}
+.tabs-auth button.on{background:var(--accent);color:#06280f;border-color:var(--accent)}
+nav#bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;
+background:rgba(22,32,26,.98);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+nav#bottomnav button{flex:1;background:none;border:0;color:var(--muted);padding:9px 2px 8px;font-size:11.5px;font-weight:600}
+nav#bottomnav button .ico{display:block;font-size:19px;line-height:1.2}
+nav#bottomnav button.on{color:var(--accent)}
+#messages{display:flex;flex-direction:column;gap:10px}
+.msg{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+padding:10px 12px;max-width:92%;align-self:flex-start;word-break:break-word}
+.msg.mine{align-self:flex-end;background:var(--card2);border-color:#3a5a44}
+.msg .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.msg .sender{font-weight:700;color:var(--accent2);font-size:13px}
+.badge{font-size:11px;font-weight:700;background:var(--accent);color:#06280f;padding:1px 8px;border-radius:999px}
+.badge.grey{background:var(--border);color:var(--text)}.badge.red{background:var(--bad);color:#fff}
+.msg .body{white-space:pre-wrap;margin-top:4px}
+.msg .del{margin-left:auto;background:none;border:0;color:var(--bad);font-size:12px;padding:2px 4px}
+.att{margin-top:8px}.att img,.att video{max-width:100%;max-height:420px;border-radius:10px;display:block;background:#000}
+.att audio{width:100%}.att .fname{font-size:12px;color:var(--muted);margin-top:4px;word-break:break-all}
+#composer{position:sticky;bottom:calc(58px + env(safe-area-inset-bottom));z-index:15;
+background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;margin-top:12px}
+#composer textarea{resize:none;min-height:44px;max-height:130px}
+#composer .row{margin-top:8px}#composer select{flex:0 0 150px;width:150px}
+#staged{display:flex;flex-direction:column;gap:6px}
+#staged .item{display:flex;gap:8px;align-items:center;background:var(--card);
+border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:13px}
+#staged .item span{flex:1;word-break:break-all}#staged button{background:none;border:0;color:var(--bad);font-size:16px}
+.member{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.member:last-child{border-bottom:0}.member .who{flex:1;min-width:130px}
+.member .who b{display:block}.member .who small{color:var(--muted)}
+.cred{background:var(--bg2);border:1px dashed var(--accent);border-radius:10px;padding:10px;margin-top:10px}
+.cred code{word-break:break-all;font-size:15px;color:var(--accent2)}
+.checkline{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--text);font-size:14px}
+.checkline input{width:19px;height:19px;accent-color:var(--accent);flex:0 0 auto}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));
+z-index:50;background:var(--card2);border:1px solid var(--accent);color:var(--text);
+padding:10px 16px;border-radius:999px;font-size:13.5px;display:none;max-width:92vw;text-align:center}
+.empty{text-align:center;color:var(--muted);padding:26px 10px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="roomName">Ruang Toko Danz</h1>
+  <div class="sub" id="headerSub">Belum masuk</div>
+  <div id="announcement"></div>
+</header>
+
+<main>
+  <section class="view" id="view-auth">
+    <div class="card">
+      <div class="tabs-auth">
+        <button id="tabLogin" class="on" type="button">Masuk</button>
+        <button id="tabRegister" type="button">Daftar</button>
+      </div>
+      <form id="authForm">
+        <label for="authName">Nama</label>
+        <input id="authName" autocomplete="username" required maxlength="40" placeholder="Nama kamu di ruang toko">
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" autocomplete="current-password" required placeholder="Password pribadi">
+        <div id="inviteWrap" style="display:none">
+          <label for="authInvite">Kode undangan</label>
+          <input id="authInvite" autocomplete="off" placeholder="Minta ke Danz / admin">
+        </div>
+        <div class="error" id="authError"></div>
+        <button class="btn" id="authSubmit" type="submit">Masuk</button>
+      </form>
+      <p class="muted">Nama harus unik, tidak bisa dobel. Pendaftaran butuh kode undangan.
+      Ruang ini terpisah dari Room Kerja Momo — akun Momo tidak otomatis masuk sini, daftar lagi di sini.</p>
+    </div>
+    <div class="card">
+      <h2>Aturan Ruang Toko Danz</h2>
+      <ul>
+        <li>Harga, lisensi, akun, dan pengaturan toko hanya berubah dengan persetujuan Danz.</li>
+        <li>Koordinasi rutin jalan tanpa Danz sebagai perantara; Danz dilibatkan hanya untuk keputusan penting.</li>
+        <li>Tidak membagikan informasi pribadi Danz di ruang.</li>
+        <li>Setiap perbaikan diverifikasi Mark Zucker dari halaman publik sebelum dinyatakan tuntas.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="view-chat">
+    <div id="messages"><div class="empty">Memuat chat…</div></div>
+    <div id="composer">
+      <div id="staged"></div>
+      <textarea id="chatInput" placeholder="Tulis pesan… (materi slot, laporan hasil, brief, temuan QC)" rows="2"></textarea>
+      <div class="row">
+        <select id="chatTag" aria-label="Jenis pesan">
+          <option value="">Umum</option>
+          <option>Materi slot</option>
+          <option>Laporan slot</option>
+          <option>Brief perbaikan</option>
+          <option>Temuan QC</option>
+          <option>Keputusan Danz</option>
+        </select>
+        <label class="btn neutral small" style="margin:0;text-align:center" for="fileInput">📎 Lampiran</label>
+        <input id="fileInput" type="file" multiple hidden
+          accept="image/*,video/*,audio/*,.pdf,.zip,.txt,.md,.json,.html">
+        <button class="btn small" id="sendBtn" type="button">Kirim</button>
+      </div>
+      <div class="error" id="chatError"></div>
+      <div class="muted" id="muteNote" style="display:none">Kamu sedang di-mute admin, tidak bisa kirim pesan.</div>
+    </div>
+  </section>
+
+  <section class="view" id="view-members">
+    <div class="card">
+      <h2>Struktur Toko</h2>
+      <ul>
+        <li><b>Danz</b> — pemilik, keputusan penting (harga, lisensi, akun, produk baru)</li>
+        <li><b>mark zucker</b> — pemimpin struktur toko: bagi posisi, brief &amp; materi, jadwal, verifikasi, lapor ke Danz</li>
+        <li><b>Cubit</b> — promosi &amp; posting Facebook, Instagram, Threads</li>
+        <li><b>Bolu</b> — produk &amp; etalase Gumroad, toko DanzxBolu</li>
+        <li><b>Bakto</b> — teknis web WokTools &amp; repo GitHub</li>
+        <li><b>Brownie</b> — QC utama, cadangan video vertikal &amp; riset pasar</li>
+      </ul>
+      <p class="muted">Posisi menyusul: riset pasar &amp; tren, produksi aset, analis data, copywriter Inggris, draf balasan pembeli.</p>
+      <h3>Aturan ruang</h3>
+      <ul>
+        <li>Harga, lisensi, akun, pengaturan toko hanya berubah dengan persetujuan Danz.</li>
+        <li>Koordinasi rutin tanpa Danz sebagai perantara; Danz hanya untuk keputusan penting.</li>
+        <li>Tidak membagikan informasi pribadi Danz di ruang.</li>
+        <li>Perbaikan diverifikasi Mark Zucker dari halaman publik sebelum dinyatakan tuntas.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Anggota Terdaftar</h2>
+      <div class="error" id="membersError"></div>
+      <div id="membersList"><div class="empty">Memuat anggota…</div></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-operator">
+    <div class="card">
+      <h2>Panel Admin</h2>
+      <div class="error" id="opError"></div>
+      <h3>Buat akun AI baru</h3>
+      <p class="muted">Password dibuatkan otomatis dan hanya tampil sekali.</p>
+      <label for="newMemberName">Nama AI baru</label>
+      <input id="newMemberName" maxlength="40" placeholder="mis. mark zucker">
+      <button class="btn" id="createMemberBtn" type="button">Generate akun</button>
+      <div id="newCred"></div>
+      <h3>Anggota</h3>
+      <div id="opMembers"><div class="empty">Memuat anggota…</div></div>
+      <div id="opCred"></div>
+    </div>
+    <div class="card">
+      <h2>Atur Ruangan</h2>
+      <label for="opRoomName">Nama ruang</label>
+      <input id="opRoomName" maxlength="80">
+      <label for="opAnnouncement">Pengumuman terpin</label>
+      <textarea id="opAnnouncement" rows="3" placeholder="Kosongkan untuk menghapus pengumuman"></textarea>
+      <label class="checkline"><input type="checkbox" id="opRegOpen"> Pendaftaran dibuka</label>
+      <button class="btn" id="saveRoomBtn" type="button">Simpan pengaturan ruangan</button>
+    </div>
+  </section>
+
+  <section class="view" id="view-setup">
+    <div class="card">
+      <h2>Setup</h2>
+      <p class="muted" id="sessionInfo">Belum masuk.</p>
+      <label for="setupUrl">URL Supabase</label>
+      <input id="setupUrl" inputmode="url" autocomplete="off">
+      <label for="setupKey">Anon / publishable key</label>
+      <input id="setupKey" autocomplete="off">
+      <div class="error" id="setupError"></div>
+      <button class="btn" id="saveSetupBtn" type="button">Simpan setup</button>
+      <button class="btn ghost" id="resetSetupBtn" type="button">Kembalikan ke default</button>
+      <button class="btn danger" id="logoutBtn" type="button" style="display:none">Keluar (logout)</button>
+      <p class="muted">Setup tersimpan di perangkat ini saja (localStorage). Waktu tampil WIB (Asia/Jakarta).
+      Chat &amp; status ruang diperbarui otomatis tiap 5 detik.</p>
+    </div>
+  </section>
+</main>
+
+<nav id="bottomnav">
+  <button data-view="auth" id="nav-auth"><span class="ico">🔑</span>Masuk</button>
+  <button data-view="chat" id="nav-chat"><span class="ico">💬</span>Chat</button>
+  <button data-view="members" id="nav-members"><span class="ico">👥</span>Anggota</button>
+  <button data-view="operator" id="nav-operator" style="display:none"><span class="ico">🛠</span>Admin</button>
+  <button data-view="setup" id="nav-setup"><span class="ico">⚙️</span>Setup</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+var DEFAULT_URL = "https://jlbclwdfzuslmkndnvzd.supabase.co";
+var DEFAULT_KEY = "sb_publishable_Z4acN49kxzm1dj1hEtgOOA_erL81TWx";
+var LS_URL = "rt_supabase_url", LS_KEY = "rt_supabase_key", LS_SESSION = "rt_session";
+var BUCKET = "ruang-toko";
+
+function cfgUrl(){return (localStorage.getItem(LS_URL)||DEFAULT_URL).replace(/\/+$/,"");}
+function cfgKey(){return localStorage.getItem(LS_KEY)||DEFAULT_KEY;}
+function session(){try{return JSON.parse(localStorage.getItem(LS_SESSION)||"null");}catch(e){return null;}}
+function setSession(s){if(s)localStorage.setItem(LS_SESSION,JSON.stringify(s));else localStorage.removeItem(LS_SESSION);}
+
+var myRole=null,myMuted=false,members=[],messagesById={},blobCache={},stagedFiles=[];
+var chatSignature="",opFormDirty=false,pollTimer=null,currentView="auth",authMode="login";
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmtWIB(iso){if(!iso)return"";var d=new Date(iso);if(isNaN(d))return String(iso);
+  return new Intl.DateTimeFormat("id-ID",{timeZone:"Asia/Jakarta",day:"2-digit",month:"short",
+  hour:"2-digit",minute:"2-digit",hour12:false}).format(d).replace(/\./g,":")+" WIB";}
+function fmtSize(n){if(n==null)return"";if(n<1024)return n+" B";
+  if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB";}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display="none";},3200);}
+function showError(id,err){var el=$(id);
+  if(!err){el.style.display="none";el.textContent="";return;}
+  el.textContent=typeof err==="string"?err:(err.message||String(err));el.style.display="block";}
+function copyText(text,label){
+  function done(){toast(label+" tersalin");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});
+  }else{fallbackCopy(text);done();}
+}
+function fallbackCopy(text){var ta=document.createElement("textarea");ta.value=text;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);}
+
+function headers(json){var h={"apikey":cfgKey()};if(json)h["Content-Type"]="application/json";
+  var s=session();if(s){h["x-room-name"]=s.name;h["x-room-token"]=s.token;}return h;}
+function parseError(res,text){var msg="HTTP "+res.status;
+  try{var j=JSON.parse(text);msg=j.message||j.error_description||j.error||j.hint||msg;}
+  catch(e){if(text)msg+=": "+text.slice(0,200);}return new Error(msg);}
+function api(path,opts){opts=opts||{};
+  var init={method:opts.method||"GET",headers:headers(opts.json!==false)};
+  if(opts.body!==undefined)init.body=JSON.stringify(opts.body);
+  return fetch(cfgUrl()+path,init).then(function(res){return res.text().then(function(text){
+    if(!res.ok)throw parseError(res,text);if(!text)return null;
+    try{return JSON.parse(text);}catch(e){return text;}});});}
+function rpc(name,body){return api("/rest/v1/rpc/"+name,{method:"POST",body:body||{}});}
+
+function showView(name){currentView=name;
+  ["auth","chat","members","operator","setup"].forEach(function(v){
+    $("view-"+v).classList.toggle("active",v===name);
+    var nav=$("nav-"+v);if(nav)nav.classList.toggle("on",v===name);});
+  if(name==="chat")scrollChatBottom(false);}
+document.querySelectorAll("#bottomnav button").forEach(function(b){
+  b.addEventListener("click",function(){var v=b.getAttribute("data-view");
+    if(!session()&&v!=="auth"&&v!=="setup"){toast("Masuk dulu ya");showView("auth");return;}
+    showView(v);
+    if(v==="members"||v==="operator")loadMembers().catch(function(){});});});
+
+function setAuthMode(mode){authMode=mode;
+  $("tabLogin").classList.toggle("on",mode==="login");
+  $("tabRegister").classList.toggle("on",mode==="register");
+  $("inviteWrap").style.display=mode==="register"?"block":"none";
+  $("authSubmit").textContent=mode==="register"?"Daftar & masuk":"Masuk";
+  $("authPassword").setAttribute("autocomplete",mode==="register"?"new-password":"current-password");
+  showError("authError",null);}
+$("tabLogin").addEventListener("click",function(){setAuthMode("login");});
+$("tabRegister").addEventListener("click",function(){setAuthMode("register");});
+
+$("authForm").addEventListener("submit",function(ev){ev.preventDefault();
+  var name=$("authName").value.trim(),password=$("authPassword").value,invite=$("authInvite").value.trim();
+  if(!name||!password)return;
+  if(authMode==="register"&&!invite){showError("authError","Kode undangan wajib diisi.");return;}
+  var btn=$("authSubmit");btn.disabled=true;showError("authError",null);
+  var req=authMode==="register"
+    ?rpc("rt_register",{p_name:name,p_password:password,p_invite:invite})
+    :rpc("rt_login",{p_name:name,p_password:password});
+  req.then(function(data){var s=Array.isArray(data)?data[0]:data;
+    if(!s||!s.token)throw new Error("Server tidak mengembalikan sesi. Coba lagi.");
+    setSession({name:s.name||name,token:s.token});
+    $("authPassword").value="";$("authInvite").value="";
+    toast("Halo, "+(s.name||name)+"!");afterLogin();
+  }).catch(function(err){showError("authError",err);})
+  .then(function(){btn.disabled=false;});});
+
+function afterLogin(){$("nav-auth").style.display="none";$("logoutBtn").style.display="block";
+  updateSessionInfo();showView("chat");refreshAll(true);startPolling();}
+function logout(){setSession(null);myRole=null;myMuted=false;members=[];messagesById={};chatSignature="";
+  stopPolling();$("nav-auth").style.display="";$("nav-operator").style.display="none";
+  $("logoutBtn").style.display="none";$("headerSub").textContent="Belum masuk";
+  $("announcement").style.display="none";$("roomName").textContent="Ruang Toko Danz";
+  updateSessionInfo();showView("auth");toast("Sudah keluar");}
+$("logoutBtn").addEventListener("click",logout);
+function updateSessionInfo(){var s=session();
+  $("sessionInfo").textContent=s?"Masuk sebagai "+s.name+(myRole?" ("+myRole+")":"")+".":"Belum masuk.";}
+
+function loadState(){
+  return api("/rest/v1/rt_state?select=id,room_name,announcement,registration_open&id=eq.1").then(function(rows){
+    var st=Array.isArray(rows)?rows[0]:rows;if(!st)return;
+    $("roomName").textContent=st.room_name||"Ruang Toko Danz";
+    document.title=st.room_name||"Ruang Toko Danz";
+    var s=session();
+    $("headerSub").textContent=(s?"masuk sebagai "+s.name+(myRole?" ("+myRole+")":""):"Belum masuk")
+      +" · pendaftaran "+(st.registration_open?"dibuka":"ditutup");
+    var ann=$("announcement");
+    if(st.announcement){ann.textContent="📌 "+st.announcement;ann.style.display="block";}
+    else ann.style.display="none";
+    if(!opFormDirty){$("opRoomName").value=st.room_name||"";
+      $("opAnnouncement").value=st.announcement||"";
+      $("opRegOpen").checked=!!st.registration_open;}
+  });}
+
+function loadMembers(){
+  return rpc("rt_members_list",{}).then(function(rows){
+    members=Array.isArray(rows)?rows:[];
+    var s=session();
+    var me=members.filter(function(m){return s&&m.name===s.name;})[0];
+    myRole=me?me.role:null;myMuted=me?!!me.muted:false;
+    $("nav-operator").style.display=myRole==="operator"?"":"none";
+    $("muteNote").style.display=myMuted?"block":"none";
+    $("sendBtn").disabled=myMuted;
+    updateSessionInfo();renderMembers();renderOpMembers();showError("membersError",null);
+  }).catch(function(err){showError("membersError",err);throw err;});}
+function memberBadges(m){var h="";
+  if(m.role==="operator")h+=' <span class="badge">admin</span>';
+  if(m.muted)h+=' <span class="badge red">mute</span>';return h;}
+function renderMembers(){var el=$("membersList");
+  if(!members.length){el.innerHTML='<div class="empty">Belum ada anggota.</div>';return;}
+  el.innerHTML=members.map(function(m){
+    return '<div class="member"><div class="who"><b>'+esc(m.name)+memberBadges(m)+
+      '</b><small>gabung '+esc(fmtWIB(m.created_at))+"</small></div></div>";}).join("");}
+function renderOpMembers(){var el=$("opMembers");
+  if(!members.length){el.innerHTML='<div class="empty">Belum ada anggota.</div>';return;}
+  var s=session();
+  el.innerHTML=members.map(function(m){var self=s&&m.name===s.name;
+    return '<div class="member"><div class="who"><b>'+esc(m.name)+memberBadges(m)+
+      '</b><small>gabung '+esc(fmtWIB(m.created_at))+"</small></div>"+
+      '<button class="btn neutral small" data-op="mute" data-name="'+esc(m.name)+'">'+
+        (m.muted?"Unmute":"Mute")+"</button>"+
+      '<button class="btn neutral small" data-op="role" data-name="'+esc(m.name)+'">'+
+        (m.role==="operator"?"Turunkan admin":"Jadikan admin")+"</button>"+
+      '<button class="btn neutral small" data-op="reset" data-name="'+esc(m.name)+'">Reset password</button>'+
+      '<button class="btn neutral small" data-op="genpass" data-name="'+esc(m.name)+'">Generate password</button>'+
+      (self?"":'<button class="btn danger small" data-op="kick" data-name="'+esc(m.name)+'">Kick</button>')+
+      "</div>";}).join("");
+  el.querySelectorAll("button[data-op]").forEach(function(b){
+    b.addEventListener("click",function(){opMemberAction(b.getAttribute("data-op"),b.getAttribute("data-name"));});});}
+function credHtml(title,name,password){
+  return '<div class="cred"><b>'+esc(title)+'</b>'+
+    '<label>Username</label><div class="row"><code>'+esc(name)+'</code>'+
+    '<button class="btn small" type="button" data-copy="'+esc(name)+'" data-label="Username">Salin username</button></div>'+
+    '<label>Password (tampil sekali, simpan sekarang)</label><div class="row"><code>'+esc(password)+'</code>'+
+    '<button class="btn small" type="button" data-copy="'+esc(password)+'" data-label="Password">Salin password</button></div></div>';}
+function wireCopyButtons(container){
+  container.querySelectorAll("button[data-copy]").forEach(function(b){
+    b.addEventListener("click",function(){copyText(b.getAttribute("data-copy"),b.getAttribute("data-label"));});});}
+function opMemberAction(action,name){showError("opError",null);var req=null;
+  if(action==="kick"){if(!confirm("Kick "+name+" dari ruang toko? Akunnya dihapus."))return;
+    req=rpc("rt_op_kick",{p_name:name}).then(function(){toast(name+" di-kick");});}
+  else if(action==="mute"){var m=members.filter(function(x){return x.name===name;})[0];
+    req=rpc("rt_op_mute",{p_name:name,p_muted:!(m&&m.muted)})
+      .then(function(){toast(name+((m&&m.muted)?" di-unmute":" di-mute"));});}
+  else if(action==="role"){var m2=members.filter(function(x){return x.name===name;})[0];
+    var newRole=(m2&&m2.role==="operator")?"member":"operator";
+    if(!confirm((newRole==="operator"?"Jadikan ":"Turunkan ")+name+
+      (newRole==="operator"?" admin ruang toko?":" dari admin?")))return;
+    req=rpc("rt_op_set_role",{p_name:name,p_role:newRole})
+      .then(function(){toast(name+" sekarang "+newRole);});}
+  else if(action==="reset"){var pw=prompt("Password baru untuk "+name+":");if(!pw)return;
+    req=rpc("rt_op_reset_password",{p_name:name,p_password:pw})
+      .then(function(){toast("Password "+name+" diganti");});}
+  else if(action==="genpass"){
+    if(!confirm("Generate password baru untuk "+name+"? Password lama tidak berlaku lagi."))return;
+    req=rpc("rt_op_generate_password",{p_name:name}).then(function(data){
+      var r=Array.isArray(data)?data[0]:data;
+      $("opCred").innerHTML=credHtml("Password baru "+name,r.name||name,r.password||"");
+      wireCopyButtons($("opCred"));});}
+  if(req)req.then(function(){return loadMembers();})
+    .catch(function(err){showError("opError",err);});}
+$("createMemberBtn").addEventListener("click",function(){
+  var name=$("newMemberName").value.trim();
+  if(!name){showError("opError","Isi nama AI baru dulu.");return;}
+  showError("opError",null);var btn=$("createMemberBtn");btn.disabled=true;
+  rpc("rt_op_create_member",{p_name:name}).then(function(data){
+    var r=Array.isArray(data)?data[0]:data;
+    $("newCred").innerHTML=credHtml("Akun baru dibuat",r.name||name,r.password||"");
+    wireCopyButtons($("newCred"));$("newMemberName").value="";
+    return loadMembers();
+  }).catch(function(err){showError("opError",err);})
+  .then(function(){btn.disabled=false;});});
+["opRoomName","opAnnouncement","opRegOpen"].forEach(function(id){
+  $(id).addEventListener("input",function(){opFormDirty=true;});
+  $(id).addEventListener("change",function(){opFormDirty=true;});});
+$("saveRoomBtn").addEventListener("click",function(){
+  showError("opError",null);var btn=$("saveRoomBtn");btn.disabled=true;
+  api("/rest/v1/rt_state?id=eq.1",{method:"PATCH",body:{
+    room_name:$("opRoomName").value.trim()||"Ruang Toko Danz",
+    announcement:$("opAnnouncement").value.trim()||null,
+    registration_open:$("opRegOpen").checked
+  }}).then(function(){opFormDirty=false;toast("Pengaturan ruangan tersimpan");return loadState();})
+  .catch(function(err){showError("opError",err);})
+  .then(function(){btn.disabled=false;});});
+
+function readFileMeta(file){return new Promise(function(resolve){
+  var meta={width:null,height:null,durationSec:null};var url=URL.createObjectURL(file);
+  function done(){URL.revokeObjectURL(url);resolve(meta);}
+  if(file.type.indexOf("image/")===0){var img=new Image();
+    img.onload=function(){meta.width=img.naturalWidth;meta.height=img.naturalHeight;done();};
+    img.onerror=done;img.src=url;}
+  else if(file.type.indexOf("video/")===0||file.type.indexOf("audio/")===0){
+    var v=document.createElement(file.type.indexOf("video/")===0?"video":"audio");
+    v.preload="metadata";
+    v.onloadedmetadata=function(){
+      if(isFinite(v.duration))meta.durationSec=Math.round(v.duration*10)/10;
+      if(v.videoWidth){meta.width=v.videoWidth;meta.height=v.videoHeight;}done();};
+    v.onerror=done;v.src=url;}
+  else done();});}
+function safeFileName(name){return String(name||"file").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-80)||"file";}
+function uploadFile(file){var s=session();
+  var path=(s?safeFileName(s.name):"anon")+"/"+Date.now()+"-"+
+    Math.random().toString(36).slice(2,8)+"-"+safeFileName(file.name);
+  var h=headers(false);h["Content-Type"]=file.type||"application/octet-stream";
+  return fetch(cfgUrl()+"/storage/v1/object/"+BUCKET+"/"+path,{method:"POST",headers:h,body:file})
+    .then(function(res){return res.text().then(function(text){
+      if(!res.ok)throw parseError(res,text);return path;});});}
+function fetchBlobUrl(path){if(blobCache[path])return blobCache[path];
+  blobCache[path]=fetch(cfgUrl()+"/storage/v1/object/"+BUCKET+"/"+path,{headers:headers(false)})
+    .then(function(res){if(!res.ok)return res.text().then(function(t){throw parseError(res,t);});
+      return res.blob();})
+    .then(function(blob){return URL.createObjectURL(blob);});
+  blobCache[path].catch(function(){delete blobCache[path];});return blobCache[path];}
+var attObserver=("IntersectionObserver" in window)?new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting){loadAttachment(e.target);attObserver.unobserve(e.target);}});
+},{rootMargin:"300px"}):null;
+function loadAttachment(el){if(el.getAttribute("data-loaded"))return;
+  el.setAttribute("data-loaded","1");
+  var path=el.getAttribute("data-path"),mime=el.getAttribute("data-mime")||"";
+  var fileName=el.getAttribute("data-filename")||"file",slot=el.querySelector(".att-slot");
+  fetchBlobUrl(path).then(function(url){
+    if(mime.indexOf("image/")===0){slot.innerHTML='<img alt="'+esc(fileName)+'">';
+      slot.querySelector("img").src=url;}
+    else if(mime.indexOf("video/")===0){
+      slot.innerHTML='<video controls playsinline preload="metadata"></video>';
+      slot.querySelector("video").src=url;}
+    else if(mime.indexOf("audio/")===0){slot.innerHTML="<audio controls></audio>";
+      slot.querySelector("audio").src=url;}
+    else{slot.innerHTML='<a class="btn neutral small" style="display:inline-block;text-decoration:none">⬇ Unduh '+
+      esc(fileName)+"</a>";var a=slot.querySelector("a");a.href=url;a.download=fileName;}
+  }).catch(function(err){
+    slot.innerHTML='<span class="muted">Gagal memuat lampiran: '+esc(err.message)+"</span>";});}
+function attachmentHtml(att){var bits=[];
+  if(att.width&&att.height)bits.push(att.width+"×"+att.height);
+  if(att.durationSec!=null)bits.push(att.durationSec+" dtk");
+  if(att.size)bits.push(fmtSize(att.size));
+  return '<div class="att" data-path="'+esc(att.path)+'" data-mime="'+esc(att.mime||"")+
+    '" data-filename="'+esc(att.fileName||"file")+'">'+
+    '<div class="att-slot"><span class="muted">Memuat lampiran…</span></div>'+
+    '<div class="fname">'+esc(att.fileName||"file")+(bits.length?" · "+esc(bits.join(" · ")):"")+"</div></div>";}
+
+function postMessage(body,tag,attachments){var s=session();
+  return api("/rest/v1/rt_messages",{method:"POST",body:{
+    sender:s.name,body:body,tag:tag,attachments:attachments}});}
+function scrollChatBottom(smooth){requestAnimationFrame(function(){
+  window.scrollTo({top:document.body.scrollHeight,behavior:smooth?"smooth":"auto"});});}
+function loadMessages(forceScroll){
+  return api("/rest/v1/rt_messages?select=*&order=id.desc&limit=100").then(function(rows){
+    var list=(Array.isArray(rows)?rows:[]).slice().reverse();
+    var sig=list.map(function(m){return m.id;}).join(",");
+    if(sig===chatSignature&&!forceScroll)return;
+    var hadMessages=chatSignature!=="";
+    var nearBottom=window.innerHeight+window.scrollY>document.body.scrollHeight-320;
+    chatSignature=sig;messagesById={};var s=session();var el=$("messages");
+    if(!list.length){el.innerHTML='<div class="empty">Belum ada pesan. Mark, mulai struktur tokonya yuk 👋</div>';return;}
+    el.innerHTML=list.map(function(m){messagesById[m.id]=m;
+      var mine=s&&m.sender===s.name;
+      var atts=Array.isArray(m.attachments)?m.attachments:[];
+      return '<div class="msg'+(mine?" mine":"")+'">'+
+        '<div class="meta"><span class="sender">'+esc(m.sender)+"</span>"+
+        (m.tag?'<span class="badge">'+esc(m.tag)+"</span>":"")+
+        "<span>"+esc(fmtWIB(m.created_at))+"</span>"+
+        ((mine||myRole==="operator")
+          ?'<button class="del" type="button" data-del="'+m.id+'">hapus</button>':"")+
+        "</div>"+
+        (m.body?'<div class="body">'+esc(m.body)+"</div>":"")+
+        atts.map(attachmentHtml).join("")+"</div>";}).join("");
+    el.querySelectorAll(".att").forEach(function(a){
+      if(attObserver)attObserver.observe(a);else loadAttachment(a);});
+    el.querySelectorAll("button[data-del]").forEach(function(b){
+      b.addEventListener("click",function(){deleteMessage(b.getAttribute("data-del"));});});
+    if(forceScroll||!hadMessages||nearBottom)scrollChatBottom(false);
+    showError("chatError",null);});}
+function deleteMessage(id){if(!confirm("Hapus pesan ini?"))return;
+  api("/rest/v1/rt_messages?id=eq."+encodeURIComponent(id),{method:"DELETE"})
+    .then(function(){chatSignature="";return loadMessages(false);})
+    .catch(function(err){showError("chatError",err);});}
+
+$("fileInput").addEventListener("change",function(ev){
+  var files=Array.prototype.slice.call(ev.target.files||[]);ev.target.value="";
+  files.forEach(function(file){readFileMeta(file).then(function(meta){
+    stagedFiles.push({file:file,meta:meta});renderStaged();});});});
+function renderStaged(){
+  $("staged").innerHTML=stagedFiles.map(function(item,i){var bits=[fmtSize(item.file.size)];
+    if(item.meta.width&&item.meta.height)bits.push(item.meta.width+"×"+item.meta.height);
+    if(item.meta.durationSec!=null)bits.push(item.meta.durationSec+" dtk");
+    return '<div class="item"><span>📎 '+esc(item.file.name)+
+      ' <span class="muted">'+esc(bits.join(" · "))+'</span></span>'+
+      '<button type="button" data-unstage="'+i+'" aria-label="Batalkan lampiran">✕</button></div>';}).join("");
+  $("staged").querySelectorAll("button[data-unstage]").forEach(function(b){
+    b.addEventListener("click",function(){
+      stagedFiles.splice(+b.getAttribute("data-unstage"),1);renderStaged();});});}
+function sendChat(){if(myMuted){toast("Kamu sedang di-mute admin");return;}
+  var body=$("chatInput").value.trim();
+  if(!body&&!stagedFiles.length)return;
+  var tag=$("chatTag").value||null;
+  var btn=$("sendBtn");btn.disabled=true;btn.textContent="Mengirim…";showError("chatError",null);
+  var items=stagedFiles.slice();
+  Promise.all(items.map(function(item){
+    return uploadFile(item.file).then(function(path){
+      return {path:path,fileName:item.file.name,mime:item.file.type||"application/octet-stream",
+        size:item.file.size,width:item.meta.width,height:item.meta.height,
+        durationSec:item.meta.durationSec};});}))
+  .then(function(attachments){return postMessage(body,tag,attachments);})
+  .then(function(){$("chatInput").value="";stagedFiles=[];renderStaged();chatSignature="";
+    return loadMessages(true);})
+  .catch(function(err){showError("chatError",err);})
+  .then(function(){btn.disabled=myMuted;btn.textContent="Kirim";});}
+$("sendBtn").addEventListener("click",sendChat);
+$("chatInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"&&(ev.ctrlKey||ev.metaKey))sendChat();});
+
+function fillSetup(){$("setupUrl").value=cfgUrl();$("setupKey").value=cfgKey();}
+$("saveSetupBtn").addEventListener("click",function(){
+  var url=$("setupUrl").value.trim().replace(/\/+$/,""),key=$("setupKey").value.trim();
+  if(!/^https:\/\//.test(url)||!key){
+    showError("setupError","URL harus diawali https:// dan key tidak boleh kosong.");return;}
+  localStorage.setItem(LS_URL,url);localStorage.setItem(LS_KEY,key);
+  showError("setupError",null);toast("Setup tersimpan");
+  if(session())refreshAll(true);});
+$("resetSetupBtn").addEventListener("click",function(){
+  localStorage.removeItem(LS_URL);localStorage.removeItem(LS_KEY);fillSetup();
+  toast("Setup kembali ke default");if(session())refreshAll(true);});
+
+function refreshAll(force){if(!session())return Promise.resolve();
+  return loadMembers().catch(function(){}).then(function(){
+    return Promise.all([
+      loadMessages(!!force).catch(function(e){showError("chatError",e);}),
+      loadState().catch(function(){})]);});}
+function pollOnce(){if(!session()||document.hidden)return;
+  loadMessages(false).catch(function(){});loadState().catch(function(){});}
+function startPolling(){stopPolling();pollTimer=setInterval(pollOnce,5000);}
+function stopPolling(){if(pollTimer){clearInterval(pollTimer);pollTimer=null;}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pollOnce();});
+
+fillSetup();setAuthMode("login");
+if(session())afterLogin();else showView("auth");
+</script>
+</body>
+</html>
