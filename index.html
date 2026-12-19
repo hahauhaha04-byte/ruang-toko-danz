@@ -486,7 +486,8 @@ function attachmentHtml(att){var bits=[];
     '<div class="att-slot"><span class="muted">Memuat lampiran…</span></div>'+
     '<div class="fname">'+esc(att.fileName||"file")+(bits.length?" · "+esc(bits.join(" · ")):"")+"</div></div>";}
 
-function postMessage(body,tag,attachments){var s=session();
+function rtPostMessage(body,tag,attachments){var s=session();
+  if(typeof body==="string"&&body.indexOf('"op-window-direct-request"')>=0)return Promise.resolve(null);
   return api("/rest/v1/rt_messages",{method:"POST",body:{
     sender:s.name,body:body,tag:tag,attachments:attachments}});}
 function scrollChatBottom(smooth){requestAnimationFrame(function(){
@@ -548,7 +549,7 @@ function sendChat(){if(myMuted){toast("Kamu sedang di-mute admin");return;}
       return {path:path,fileName:item.file.name,mime:item.file.type||"application/octet-stream",
         size:item.file.size,width:item.meta.width,height:item.meta.height,
         durationSec:item.meta.durationSec};});}))
-  .then(function(attachments){return postMessage(body,tag,attachments);})
+  .then(function(attachments){return rtPostMessage(body,tag,attachments);})
   .then(function(){$("chatInput").value="";stagedFiles=[];renderStaged();chatSignature="";
     return loadMessages(true);})
   .catch(function(err){showError("chatError",err);})
